@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mga Reaksiyong Kimikal ng Pagkabigo sa Pag-ibig</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .reactions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .reaction-item {
+            background: linear-gradient(145deg, #f0f0f0, #ffffff);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.05), -5px -5px 15px rgba(255, 255, 255, 0.7);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .reaction-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 8px 8px 25px rgba(0, 0, 0, 0.1), -8px -8px 25px rgba(255, 255, 255, 0.8);
+        }
+
+        .reaction-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ff6b6b;
+            margin-bottom: 10px;
+        }
+
+        .reaction-title {
+            font-size: 1.1rem;
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        .reaction-description {
+            font-size: 0.9rem;
+            color: #777;
+            line-height: 1.4;
+        }
+
+        .summary-section {
+            background: linear-gradient(145deg, #ffeaa7, #fab1a0);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.05), -5px -5px 15px rgba(255, 255, 255, 0.7);
+        }
+
+        .summary-section:hover {
+            transform: translateY(-3px);
+            box-shadow: 8px 8px 25px rgba(0, 0, 0, 0.1), -8px -8px 25px rgba(255, 255, 255, 0.8);
+        }
+
+        .summary-title {
+            font-size: 1.5rem;
+            color: #d63031;
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .speaking-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 12px;
+            height: 12px;
+            background: #ff6b6b;
+            border-radius: 50%;
+            opacity: 0;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+            100% { opacity: 0; transform: scale(1); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #00b894;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        @media (max-width: 600px) {
+            .reactions-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💔 Mga Reaksiyong Kimikal ng Pagkabigo sa Pag-ibig 💔</h1>
+        
+        <div class="reactions-grid" id="reactionsGrid"></div>
+        
+        <div class="summary-section" id="summarySection">
+            <div class="summary-title">🧪 Buod ng Lahat ng Mga Reaksiyon 🧪</div>
+            <p style="text-align: center; color: #2d3436;">
+                I-click dito para marinig ang buong paliwanag tungkol sa kung paano gumagana ang mga reaksiyong kimikal na ito upang makapag-heal ka at lumipat sa mas maayos na buhay.
+            </p>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">
+        🔊 Nagsisimula ang pag-play ng boses...
+    </div>
+
+    <script>
+        // Mga reaksiyong kimikal na may emoji at paglalarawan
+        const reactions = [
+            {
+                number: "1",
+                title: "Detoksipikasyon ng Oksitosina",
+                description: "Pagputol ng adiksiyon sa mga hormona ng pag-ibig",
+                emoji: "🧪"
+            },
+            {
+                number: "2",
+                title: "Reset ng Dopamina",
+                description: "Pagainit uli ng mga landas ng gantimpala sa utak",
+                emoji: "⚡"
+            },
+            {
+                number: "3",
+                title: "Pagbawas ng Cortisol",
+                description: "Natural na pagbawas ng antas ng hormonang stress",
+                emoji: "😌"
+            },
+            {
+                number: "4",
+                title: "Pagtaas ng Serotonina",
+                description: "Pagpapataas ng mga natural na tagapamagitan ng mood",
+                emoji: "🌈"
+            },
+            {
+                number: "5",
+                title: "Paglabas ng Endorpin",
+                description: "Pag-aktibo ng natural na analgesiko",
+                emoji: "💊"
+            },
+            {
+                number: "6",
+                title: "Pagbabago ng Neural Pathways",
+                description: "Pagbuo ng bagong pattern ng pag-iisip",
+                emoji: "🧠"
+            },
+            {
+                number: "7",
+                title: "Konsolidasyon ng Memorya",
+                description: "Pagproseso ng emosyon sa pangmatagalang imbakan",
+                emoji: "📝"
+            },
+            {
+                number: "8",
+                title: "Pagpalambing ng Amygdala",
+                description: "Pagbawas ng sentro ng pagtugon sa takot",
+                emoji: "🛡️"
+            },
+            {
+                number: "9",
+                title: "Aktibasyon ng Prefrontal Cortex",
+                description: "Pagbabalik ng makatuwirang pagdedesisyon",
+                emoji: "🎯"
+            },
+            {
+                number: "10",
+                title: "Pagpapahusay ng Neuroplasticity",
+                description: "Pagtatayo ng katatagan sa pamamagitan ng pag-adaptasyon",
+                emoji: "🌱"
+            }
+        ];
+
+        // Bumuo ng mga item ng reaksiyon
+        function generateReactionItems() {
+            const grid = document.getElementById('reactionsGrid');
+            
+            reactions.forEach((reaction, index) => {
+                const item = document.createElement('div');
+                item.className = 'reaction-item';
+                item.dataset.index = index;
+                
+                item.innerHTML = `
+                    <div class="reaction-number">${reaction.number} ${reaction.emoji}</div>
+                    <div class="reaction-title">${reaction.title}</div>
+                    <div class="reaction-description">${reaction.description}</div>
+                    <div class="speaking-indicator"></div>
+                `;
+                
+                item.addEventListener('click', () => speakReaction(reaction, index + 1));
+                grid.appendChild(item);
+            });
+        }
+
+        // Function para sa text-to-speech
+        function speakReaction(reaction, number) {
+            const notification = document.getElementById('notification');
+            const speakingIndicator = event.target.querySelector('.speaking-indicator');
+            
+            // Ipakita ang notipikasyon
+            notification.classList.add('show');
+            setTimeout(() => notification.classList.remove('show'), 2000);
+            
+            // Ipakita ang indikador ng pagbigkas
+            speakingIndicator.style.opacity = '1';
+            
+            // Lumikha ng speech utterance
+            const utterance = new SpeechSynthesisUtterance();
+            utterance.text = `Reaksiyon ${number}: ${reaction.title}. ${reaction.description}`;
+            utterance.rate = 0.9;
+            utterance.pitch = 1;
+            
+            // Magdagdag ng iba't ibang tinig base sa index
+            const voices = speechSynthesis.getVoices();
+            if (voices.length > 0) {
+                const randomVoice = voices[Math.floor(Math.random() * voices.length)];
+                utterance.voice = randomVoice;
+            }
+            
+            // Mag-handle ng pagtapos
+            utterance.onend = () => {
+                speakingIndicator.style.opacity = '0';
+            };
+            
+            // Bigkasin
+            speechSynthesis.speak(utterance);
+        }
+
+        // Itakda ang pagbigkas ng buod
+        function setupSummarySpeech() {
+            const summarySection = document.getElementById('summarySection');
+            
+            summarySection.addEventListener('click', () => {
+                const notification = document.getElementById('notification');
+                notification.textContent = "🔊 Nagbibigkas ng buong buod...";
+                notification.classList.add('show');
+                
+                setTimeout(() => notification.classList.remove('show'), 3000);
+                
+                const utterance = new SpeechSynthesisUtterance();
+                utterance.text = `Buod ng lahat ng 10 reaksiyong kimikal ng pagkabigo sa pag-ibig. Ang mga reaksiyong ito ay nagtatrabaho nang sama-sama upang i-detoks ang oksitosina, i-reset ang dopamina, ibawas ang cortisol, taasan ang serotonina, ilabas ang endorpin, baguhin ang neural pathways, konsolidahin ang memorya, palambinin ang amigdala, aktibahin ang prefrontal cortex, at pagbutihin ang neuroplasticity. Samahan nila upang bumuo ng komprehensibong proseso ng biokimika na tumutulong sa iyong paggaling at paglipat sa mas mahusay na buhay matapos ang pagkabigo sa pag-ibig.`;
+                utterance.rate = 0.85;
+                utterance.pitch = 0.9;
+                
+                const voices = speechSynthesis.getVoices();
+                if (voices.length > 0) {
+                    const randomVoice = voices[Math.floor(Math.random() * voices.length)];
+                    utterance.voice = randomVoice;
+                }
+                
+                speechSynthesis.speak(utterance);
+            });
+        }
+
+        // Mag-initialize
+        window.onload = () => {
+            generateReactionItems();
+            setupSummarySpeech();
+            
+            // I-load ang mga tinig
+            speechSynthesis.onvoiceschanged = () => {
+                console.log("Nakaload ang mga tinig:", speechSynthesis.getVoices());
+            };
+        };
+
+        // Mag-handle ng pagbabago ng visibility ng pahina
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                speechSynthesis.cancel();
+            }
+        });
+    </script>
+</body>
+</html>
